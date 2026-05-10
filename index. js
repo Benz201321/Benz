@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NexusPay | Elegant Payment Gateway</title>
+    <!-- Google Fonts: Poppins & Inter untuk modern sans-serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free CDN) untuk ikon keren -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0B1120 0%, #111827 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* Efek grid dan glow abstrak */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 75% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Card utama */
+        .payment-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        /* Layout grid: summary & form */
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 0;
+        }
+
+        /* Sisi Kiri: Ringkasan pesanan + brand */
+        .order-summary {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 15, 30, 0.9) 100%);
+            padding: 2.5rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .logo-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .brand h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: linear-gradient(to right, #F9FAFB, #c7d2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .tagline {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-top: -8px;
+            font-weight: 400;
+        }
+
+        .product-details {
+            margin-top: 1rem;
+        }
+
+        .product-item {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .product-title {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #f3f4f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-desc {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #eef2ff;
+            letter-spacing: -0.5px;
+        }
+
+        .price small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #a78bfa;
+        }
+
+        .total-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed rgba(99, 102, 241, 0.4);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.8rem 0;
+            font-size: 1rem;
+            color: #d1d5db;
+        }
+
+        .total-row.grand-total {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            margin-top: 0.8rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .payment-methods-badge {
+            display: flex;
+            gap: 12px;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .payment-methods-badge span {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Sisi Kanan: Form Payment */
+        .payment-form {
+            padding: 2.5rem;
+            background: rgba(5, 10, 25, 0.5);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+            color: #f0f3fa;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            color: #a78bfa;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: #cbd5e6;
+        }
+
+        .input-group label i {
+            width: 20px;
+            color: #8b5cf6;
+        }
+
+        .input-group input, .input-row select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.9rem 1rem;
+            border-radius: 1rem;
+            font-size: 1rem;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        .input-group input:focus, .input-row select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .card-element {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-element i {
+            font-size: 1.5rem;
+            color: #a78bfa;
+        }
+
+        .card-element span {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .card-icons {
+            margin-left: auto;
+            display: flex;
+            gap: 5px;
+        }
+
+        .card-icons i {
+            font-size: 1.2rem;
+            color: #b9c3db;
+        }
+
+        .pay-button {
+            width: 100%;
+            background: linear-gradient(95deg, #6366f1, #a855f7);
+            border: none;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            margin-top: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(139, 92, 246, 0.5);
+            background: linear-gradient(95deg, #7c3aed, #c084fc);
+        }
+
+        .secure-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 1.8rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .secure-footer i {
+            color: #10b981;
+        }
+
+        /* Toast notifikasi */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1f2937e6;
+            backdrop-filter: blur(12px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid #10b981;
+            box-shadow: 0 20px 35px -10px black;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.2s;
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            pointer-events: none;
+        }
+
+        /* responsif */
+        @media (max-width: 850px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+            .order-summary {
+                border-right: none;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
+            .payment-container {
+                border-radius: 2rem;
+            }
+        }
+
+        input::placeholder {
+            color: #4b5563;
+            font-weight: 400;
+        }
+        /* fallback styling */
+        select option {
+            background: #0f172a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-container">
+    <div class="payment-grid">
+        <!-- Bagian Kiri: Ringkasan pesanan -->
+        <div class="order-summary">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div>
+                    <h1>NexusPay</h1>
+                    <div class="tagline">transaksi aman & instan</div>
+                </div>
+            </div>
+
+            <div class="product-details">
+                <div class="product-item">
+                    <div class="product-title">
+                        <span>✨ Ultimate Creator Bundle</span>
+                        <i class="fas fa-crown" style="color:#fbbf24"></i>
+                    </div>
+                    <div class="product-desc">
+                        Akses seumur hidup + template premium & AI tools
+                    </div>
+                    <div class="price">$289 <small>USD</small></div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span>$289.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>PPN (10%)</span>
+                        <span>$28.90</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>Total tagihan</span>
+                        <span>$317.90</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods-badge">
+                    <span><i class="fab fa-cc-visa"></i> Visa</span>
+                    <span><i class="fab fa-cc-mastercard"></i> Mastercard</span>
+                    <span><i class="fab fa-paypal"></i> PayPal</span>
+                    <span><i class="fab fa-apple-pay"></i> Apple Pay</span>
+                    <span><i class="fas fa-lock"></i> 3D Secure</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian Kanan: Form Pembayaran -->
+        <div class="payment-form">
+            <div class="section-title">
+                <i class="fas fa-credit-card"></i> 
+                <span>Detail Kartu / Pembayaran</span>
+            </div>
+
+            <form id="paymentForm">
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> Nama Pemilik Kartu</label>
+                    <input type="text" id="cardName" placeholder="Johnathan Carter" value="Alexa Rivera" autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-digital-tiling"></i> Nomor Kartu</label>
+                    <div class="card-element">
+                        <i class="fas fa-credit-card"></i>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" style="background: transparent; border: none; width: 100%; color: white;" value="4242 4242 4242 4242">
+                        <div class="card-icons">
+                            <i class="fab fa-cc-visa"></i>
+                            <i class="fab fa-cc-mastercard"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-calendar-alt"></i> Tanggal Kadaluwarsa</label>
+                        <input type="text" placeholder="MM/YY" id="expiry" value="12/28">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> CVV / CVC</label>
+                        <input type="text" placeholder="123" id="cvv" value="321">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Negara</label>
+                        <select id="country">
+                            <option value="ID">Indonesia</option>
+                            <option value="US" selected>United States</option>
+                            <option value="SG">Singapore</option>
+                            <option value="MY">Malaysia</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope"></i> Email Invoice</label>
+                        <input type="email" id="email" placeholder="hello@nexus.com" value="customer@example.com">
+                    </div>
+                </div>
+
+                <button type="button" id="payBtn" class="pay-button">
+                    <i class="fas fa-shield-alt"></i> Bayar $317.90
+                </button>
+                <div class="secure-footer">
+                    <i class="fas fa-check-circle"></i> Pembayaran dienkripsi SSL
+                    <i class="fas fa-shield-hart" style="margin-left: 8px;"></i> 100% Garansi
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-message">
+    <i class="fas fa-circle-check"></i> <span id="toastText">Pembayaran berhasil!</span>
+</div>
+
+<script>
+    (function(){
+        // Elemen form dan tombol
+        const payButton = document.getElementById('payBtn');
+        const toastElement = document.getElementById('toastMsg');
+        const toastTextSpan = document.getElementById('toastText');
+
+        // Fungsi show toast animasi
+        function showToast(message, isError = false) {
+            toastTextSpan.innerHTML = message;
+            toastElement.style.borderLeftColor = isError ? '#ef4444' : '#10b981';
+            toastElement.classList.add('show');
+            setTimeout(() => {
+                toastElement.classList.remove('show');
+            }, 2800);
+        }
+
+        // validasi sederhana untuk tampilan interaktif keren
+        function validatePaymentInputs() {
+            const cardName = document.getElementById('cardName').value.trim();
+            const cardNumberRaw = document.getElementById('cardNumber').value().replace(/\s/g, '');
+            const expiry = document.getElementById('expiry').value.trim();
+            const cvv = document.getElementById('cvv').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            if(cardName === "") {
+                showToast("❌ Nama pemilik kartu harus diisi", true);
+                return false;
+            }
+            if(cardNumberRaw.length < 13 || cardNumberRaw.length > 19 || isNaN(Number(cardNumberRaw))) {
+                showToast("💳 Nomor kartu tidak valid (13-19 digit)", true);
+                return false;
+            }
+            // Regex sederhana expiry MM/YY
+            const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+            if(!expiryRegex.test(expiry)) {
+                showToast("📅 Format expiry harus MM/YY (contoh: 12/28)", true);
+                return false;
+            }
+            // cek apakah bulan sudah lewat? optional tapi biar keren, check minimal tidak kadaluwarsa
+            const [month, yearShort] = expiry.split('/');
+            const currentYear = new Date().getFullYear() % 100;
+            const currentMonth = new Date().getMonth() + 1;
+            let expYear = parseInt(yearShort, 10);
+            let expMonth = parseInt(month, 10);
+            if(expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
+                showToast("⚠️ Kartu sudah kadaluwarsa! Periksa kembali.", true);
+                return false;
+            }
+            if(cvv.length < 3 || cvv.length > 4 || isNaN(Number(cvv))) {
+                showToast("🔒 CVV harus 3-4 digit angka", true);
+                return false;
+            }
+            if(email === "" || !email.includes('@') || !email.includes('.')) {
+                showToast("📧 Email tidak valid untuk invoice", true);
+                return false;
+            }
+            return true;
+        }
+
+        // fungsi ekstra untuk memformat input nomor kartu (seperti menambah spasi)
+        const cardNumberInput = document.getElementById('cardNumber');
+        // overide method value untuk support formatting? akan buat fungsi terpisah
+        // supaya saat validasi mengambil number tanpa spasi, kita buat getter value sebenarnya
+        // lebih sederhana: tambahkan event listener formatting dan buat fungsi terpisah untuk clean value
+        function getRawCardNumber() {
+            let val = cardNumberInput.value;
+            return val.replace(/\s/g, '');
+        }
+        // override method value pada element? lebih aman membuat fungsi sendiri
+        // ubah sedikit fungsi validasi menggunakan getRawCardNumber
+        // namun kita akan patch cardNumberInput.value getter? overkill. Kita akan ubah validasi dengan memanggil getRawCardNumber
+        // dan untuk live formatting tambahkan spasi setiap 4 angka
+        cardNumberInput.addEventListener('input', function(e) {
+            let raw = this.value.replace(/\s/g, '');
+            if(raw.length > 16) raw = raw.slice(0,16);
+            let formatted = raw.replace(/(\d{4})(?=\d)/g, '$1 ');
+            this.value = formatted.trim();
+        });
+
+        // tambahkan efek ketik pada expiry (auto slash)
+        const expiryInput = document.getElementById('expiry');
+        expiryInput.addEventListener('input', function(e) {
+            let val = this.value.replace(/\D/g, '');
+            if(val.length >= 2) {
+                let month = val.slice(0,2);
+                if(parseInt(month) > 12) month = '12';
+                let year = val.slice(2,4);
+                if(val.length >= 3) {
+                    this.value = month + '/' + year;
+                } else {
+                    this.value = month;
+                }
+            } else {
+                this.value = val;
+            }
+        });
+
+        // validasi CVV hanya angka
+        const cvvInput = document.getElementById('cvv');
+        cvvInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0,4);
+        });
+
+        // Proses pembayaran dengan simulasi sukses (tampilan keren)
+        function processPayment() {
+            // mengambil data terbaru setelah formatting
+            const name = document.getElementById('cardName').value.trim();
+            let rawCardNumber = getRawCardNumber();
+            const expiry = document.getElementById('expiry').value.trim();
+            const cvv = document.getElementById('cvv').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const countrySelect = document.getElementById('country');
+            const country = countrySelect.options[countrySelect.selectedIndex]?.text;
+
+            // override sementara untuk validasi menggunakan rawCardNumber
+            // Simpan validasi manual disini karena form input nomor sudah bersih
+            if(name === "") {
+                showToast("❌ Nama pemilik kartu diperlukan", true);
+                return false;
+            }
+            if(rawCardNumber.length < 13 || rawCardNumber.length > 19 || isNaN(Number(rawCardNumber))) {
+                showToast("💳 Nomor kartu tidak valid (contoh: 4242424242424242)", true);
+                return false;
+            }
+            const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+            if(!expiryRegex.test(expiry)) {
+                showToast("📅 Format expiry MM/YY", true);
+                return false;
+            }
+            const [month, yearShort] = expiry.split('/');
+            const currentYear = new Date().getFullYear() % 100;
+            const currentMonth = new Date().getMonth() + 1;
+            let expYear = parseInt(yearShort,10), expMonth = parseInt(month,10);
+            if(expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
+                showToast("⚠️ Kartu sudah kadaluwarsa", true);
+                return false;
+            }
+            if(cvv.length < 3 || isNaN(Number(cvv))) {
+                showToast("🔒 CVV harus 3-4 digit", true);
+                return false;
+            }
+            if(email === "" || !email.includes('@')) {
+                showToast("📧 Email tidak valid", true);
+                return false;
+            }
+
+            // simulasi proses payment loading (tambahkan efek interaktif)
+            const originalBtnText = payButton.innerHTML;
+            payButton.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Memproses...';
+            payButton.disabled = true;
+
+            setTimeout(() => {
+                // reset button
+                payButton.innerHTML = originalBtnText;
+                payButton.disabled = false;
+                showToast(`✅ Pembayaran sukses! Terima kasih ${name}. Invoice dikirim ke ${email}`, false);
+                // reset optional beberapa field untuk demo (tidak mereset semua)
+                // kita hanya memberi efek sukses dan sedikit reset CVV dll tidak wajib
+                // Bisa juga tampilkan popup style
+                // Animasi sukses tambahan: ubah border highlight
+                const container = document.querySelector('.payment-container');
+                container.style.boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.5), 0 25px 50px -12px black';
+                setTimeout(() => {
+                    container.style.boxShadow = '';
+                }, 1000);
+            }, 1500);
+            return true;
+        }
+
+        // event klik tombol bayar
+        payButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            processPayment();
+        });
+
+        // Tambahan efek modern: input floating effect? Tidak diperlukan tapi membuat placeholder lebih hidup
+        // Juga demo default sudah terisi dengan value dummy sehingga mudah test
+        // Memastikan properti getRawCardNumber bisa diakses di global proses
+        window.getRawCardNumber = getRawCardNumber;
+        // patch sedikit expansi pada cardNumberInput untuk method value clean di proses
+        // fix: karena cardNumberInput mungkin diambil secara langsung value dengan spasi, kita pakai getRawCardNumber
+        // namun didalam fungsi processPayment, kita panggil getRawCardNumber yang membaca langsung dari input.
+        // Overwrite fungsi "getRawCardNumber" untuk aman.
+        // selesai! juga perbaiki cardNumberInput awalnya default value = 4242 4242 4242 4242 namun setelah formatting akan bagus
+        cardNumberInput.value = "4242 4242 4242 4242";
+    })();
+</script>
+</body>
+</html>
